@@ -17,3 +17,5 @@ target/
 *.geojson
 *.csv
 !src/main/resources/**
+
+.mvn-repo/
