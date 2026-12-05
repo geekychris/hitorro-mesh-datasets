@@ -481,6 +481,10 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
+                <configuration>
+                    <!-- Golden files assume a fixed zone; keep tests independent of the host TZ. -->
+                    <argLine>-Duser.timezone=America/Los_Angeles</argLine>
+                </configuration>
             </plugin>
             <!-- Wrappers under scripts/ invoke this via mvn exec:java. The
                  mainClass is a property so each wrapper can point at its own
