@@ -46,8 +46,18 @@ public final class MeshRegistrar {
 
     private final String driverBaseUrl;
     private final HttpClient http;
+    private final String token;
 
     public MeshRegistrar(String driverBaseUrl) {
+        this(driverBaseUrl, null);
+    }
+
+    /**
+     * @param token the driver API token, sent as {@code Authorization: Bearer <token>};
+     *              null or blank means no header (unprotected driver)
+     */
+    public MeshRegistrar(String driverBaseUrl, String token) {
+        this.token = token == null || token.isBlank() ? null : token.trim();
         // trim trailing slash so we can concatenate paths
         this.driverBaseUrl = driverBaseUrl.endsWith("/")
                 ? driverBaseUrl.substring(0, driverBaseUrl.length() - 1)
@@ -138,23 +148,31 @@ public final class MeshRegistrar {
     }
 
     public void unregister(Manifest manifest) throws IOException, InterruptedException {
-        HttpRequest req = HttpRequest.newBuilder()
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create(driverBaseUrl + "/mesh/tables/" + tableName(manifest)))
-                .DELETE()
-                .build();
+                .DELETE();
+        authorize(builder);
+        HttpRequest req = builder.build();
         HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
         if (resp.statusCode() >= 400) {
             throw new IOException("driver rejected DELETE: " + resp.statusCode() + " " + resp.body());
         }
     }
 
+    private void authorize(HttpRequest.Builder builder) {
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+    }
+
     private void post(String path, Object body) throws IOException, InterruptedException {
         byte[] payload = JSON.writeValueAsBytes(body);
-        HttpRequest req = HttpRequest.newBuilder()
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create(driverBaseUrl + path))
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(payload))
-                .build();
+                .POST(HttpRequest.BodyPublishers.ofByteArray(payload));
+        authorize(builder);
+        HttpRequest req = builder.build();
         HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
         if (resp.statusCode() >= 400) {
             throw new IOException("driver rejected POST " + path + ": "
