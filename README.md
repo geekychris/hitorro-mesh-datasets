@@ -134,6 +134,9 @@ hitorro:
     datasets:
       auto-register: true          # default
       driver-url: http://localhost:8085
+      # driver-token: ...          # API token for an external, token-protected driver
+      #                            # (env MESH_DRIVER_TOKEN overrides; falls back to
+      #                            # hitorro.mesh.security.token, which the driver itself checks)
       # skip: [docs]               # ids to leave alone
       # fail-on-error: false       # true → boot fails on any registration error
 ```

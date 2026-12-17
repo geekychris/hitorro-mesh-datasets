@@ -32,6 +32,12 @@ public class DatasetsAutoRegistrationProperties {
     /** The driver's base URL. Overridden by {@code MESH_DRIVER_URL} env var. */
     private String driverUrl = "http://localhost:8085";
 
+    /**
+     * API token for an external driver; overridden by the {@code MESH_DRIVER_TOKEN} env var.
+     * Falls back to {@code hitorro.mesh.security.token} (the property the driver checks).
+     */
+    private String driverToken;
+
     /** Dataset ids the auto-registrar must leave alone. */
     private Set<String> skip = new LinkedHashSet<>();
 
@@ -43,6 +49,9 @@ public class DatasetsAutoRegistrationProperties {
 
     public String getDriverUrl() { return driverUrl; }
     public void setDriverUrl(String v) { this.driverUrl = v; }
+
+    public String getDriverToken() { return driverToken; }
+    public void setDriverToken(String v) { this.driverToken = v; }
 
     public Set<String> getSkip() { return skip; }
     public void setSkip(Set<String> v) { this.skip = v; }
