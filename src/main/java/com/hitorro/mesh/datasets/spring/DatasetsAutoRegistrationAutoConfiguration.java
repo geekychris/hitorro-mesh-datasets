@@ -14,6 +14,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
+import org.springframework.core.env.Environment;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -58,9 +59,26 @@ public class DatasetsAutoRegistrationAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public MeshRegistrar meshRegistrar(DatasetsAutoRegistrationProperties props) {
+    public MeshRegistrar meshRegistrar(DatasetsAutoRegistrationProperties props, Environment env) {
         String url = System.getenv().getOrDefault("MESH_DRIVER_URL", props.getDriverUrl());
-        return new MeshRegistrar(url);
+        // Precedence: MESH_DRIVER_TOKEN env, driver-token property, then the
+        // driver's own hitorro.mesh.security.token (in-process registration).
+        return new MeshRegistrar(url, resolveToken(System.getenv(), props, env));
+    }
+
+    /** Token precedence: MESH_DRIVER_TOKEN, hitorro.mesh.datasets.driver-token, hitorro.mesh.security.token. */
+    static String resolveToken(java.util.Map<String, String> environment,
+                               DatasetsAutoRegistrationProperties props, Environment env) {
+        return firstNonBlank(environment.get("MESH_DRIVER_TOKEN"),
+                props.getDriverToken(),
+                env.getProperty("hitorro.mesh.security.token"));
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) return v;
+        }
+        return null;
     }
 
     @Bean
